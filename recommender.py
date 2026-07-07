@@ -2,8 +2,10 @@
 import pandas as pd
 import sqlite3
 
-DB_PATH = r'C:\Users\gayat\OneDrive\Documents\mutual_fund_analytics\bluestock_mf.db'
-PROCESSED_PATH = r'C:\Users\gayat\OneDrive\Documents\mutual_fund_analytics\data\processed'
+from pathlib import Path
+BASE_DIR = Path(__file__).parent
+DB_PATH = BASE_DIR / "data" / "db" / "bluestock_mf.db"
+PROCESSED_PATH = BASE_DIR / "data" / "processed"
 
 def recommend_funds(risk_appetite):
     risk_map = {
@@ -19,7 +21,7 @@ def recommend_funds(risk_appetite):
     # Check available columns
     print("Fund columns:", fund_df.columns.tolist())
 
-    scorecard = pd.read_csv(f'{PROCESSED_PATH}/fund_scorecard.csv')
+    scorecard = pd.read_csv(PROCESSED_PATH / 'fund_scorecard.csv')
     
     # Use risk_grade from scorecard if available
     if 'risk_grade' in scorecard.columns:

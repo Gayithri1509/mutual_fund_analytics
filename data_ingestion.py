@@ -2,12 +2,13 @@ import pandas as pd
 import requests
 import os
 from datetime import datetime
+from pathlib import Path
 
-RAW_DIR = "data/raw"
-PROCESSED_DIR = "data/processed"
-os.makedirs(RAW_DIR, exist_ok=True)
-os.makedirs(PROCESSED_DIR, exist_ok=True)
-
+BASE_DIR = Path(__file__).parent
+RAW_DIR = BASE_DIR / "data" / "raw"
+PROCESSED_DIR = BASE_DIR / "data" / "processed"
+RAW_DIR.mkdir(parents=True, exist_ok=True)
+PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
 SCHEMES = {
     "SBI_Bluechip":     "119551",
     "ICICI_Bluechip":   "120503",
@@ -28,7 +29,7 @@ def fetch_nav(scheme_name, scheme_code):
         nav_df["date"] = pd.to_datetime(nav_df["date"], format="%d-%m-%Y")
         nav_df["nav"] = pd.to_numeric(nav_df["nav"])
         nav_df = nav_df.sort_values("date")
-        filename = f"{RAW_DIR}/{scheme_name}_nav.csv"
+        filename = RAW_DIR / f"{scheme_name}_nav.csv"
         nav_df.to_csv(filename, index=False)
         print(f"✅ Saved: {filename} | Shape: {nav_df.shape}")
         return nav_df
@@ -120,7 +121,7 @@ def main():
             all_data.append(df)
     if all_data:
         combined = pd.concat(all_data, ignore_index=True)
-        combined.to_csv(f"{PROCESSED_DIR}/all_schemes_nav.csv", index=False)
+        combined.to_csv(PROCESSED_DIR / "all_schemes_nav.csv", index=False)
         print(f"\n✅ Combined file saved! Total records: {len(combined)}")
     print("\n✅ Data Ingestion Complete!")
     load_bluestock_csvs()

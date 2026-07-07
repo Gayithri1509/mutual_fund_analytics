@@ -3,9 +3,11 @@ import sqlite3
 import os
 from sqlalchemy import create_engine
 
-DB_PATH = "bluestock_mf.db"
-PROCESSED_DIR = "data/processed"
-RAW_DIR = "data/raw"
+from pathlib import Path
+BASE_DIR = Path(__file__).parent
+RAW_DIR = BASE_DIR / "data" / "raw"
+PROCESSED_DIR = BASE_DIR / "data" / "processed"
+DB_PATH = BASE_DIR / "data" / "db" / "bluestock_mf.db"
 
 def create_database():
     conn = sqlite3.connect(DB_PATH)
@@ -19,27 +21,27 @@ def load_data():
     engine = create_engine(f"sqlite:///{DB_PATH}")
 
     # dim_fund
-    df = pd.read_csv(f"{RAW_DIR}/01_fund_master.csv")
+    df = pd.read_csv(RAW_DIR / "01_fund_master.csv")
     df.to_sql("dim_fund", engine, if_exists="replace", index=False)
     print(f"✅ dim_fund: {len(df)} rows")
 
     # fact_nav
-    df = pd.read_csv(f"{PROCESSED_DIR}/nav_history_clean.csv")
+    df = pd.read_csv(PROCESSED_DIR / "nav_history_clean.csv")
     df.to_sql("fact_nav", engine, if_exists="replace", index=False)
     print(f"✅ fact_nav: {len(df)} rows")
 
     # fact_transactions
-    df = pd.read_csv(f"{PROCESSED_DIR}/investor_transactions_clean.csv")
+    df = pd.read_csv(PROCESSED_DIR / "investor_transactions_clean.csv")
     df.to_sql("fact_transactions", engine, if_exists="replace", index=False)
     print(f"✅ fact_transactions: {len(df)} rows")
 
     # fact_performance
-    df = pd.read_csv(f"{PROCESSED_DIR}/scheme_performance_clean.csv")
+    df = pd.read_csv(PROCESSED_DIR / "scheme_performance_clean.csv")
     df.to_sql("fact_performance", engine, if_exists="replace", index=False)
     print(f"✅ fact_performance: {len(df)} rows")
 
     # fact_aum
-    df = pd.read_csv(f"{RAW_DIR}/03_aum_by_fund_house.csv")
+    df = pd.read_csv(RAW_DIR / "03_aum_by_fund_house.csv")
     df.to_sql("fact_aum", engine, if_exists="replace", index=False)
     print(f"✅ fact_aum: {len(df)} rows")
 

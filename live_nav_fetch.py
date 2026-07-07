@@ -5,8 +5,10 @@ import os
 from datetime import datetime
 
 # ── Config ────────────────────────────────────────────────
-RAW_DIR = "data/raw"
-os.makedirs(RAW_DIR, exist_ok=True)
+from pathlib import Path
+BASE_DIR = Path(__file__).parent
+RAW_DIR = BASE_DIR / "data" / "raw"
+RAW_DIR.mkdir(parents=True, exist_ok=True)
 
 # HDFC Top 100 Direct — scheme code 125497
 HDFC_CODE = "125497"
@@ -43,7 +45,7 @@ def save_to_csv(data, scheme_code):
     if not data:
         return
 
-    filename = f"{RAW_DIR}/hdfc_top100_nav.csv"
+    filename = RAW_DIR / "hdfc_top100_nav.csv"
     nav_records = data["data"]
     meta = data["meta"]
 
